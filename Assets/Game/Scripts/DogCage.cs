@@ -1,18 +1,18 @@
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.InputSystem;
 
 public class DogCage : MonoBehaviour
 {
-    [Header("Cage")]
+    [Header("Puzzle")]
+    [SerializeField] private CombinationLock combinationLock;
+
+    [Header("Cage Visuals")]
     [SerializeField] private GameObject cageVisual;
+    [SerializeField] private GameObject openedCageVisual;
 
     [Header("Dog")]
     [SerializeField] private GameObject dog;
     [SerializeField] private Transform dogReleasePoint;
-
-    [Header("Testing")]
-    [SerializeField] private bool enableTestKey = true;
 
     private bool isOpened;
 
@@ -22,13 +22,19 @@ public class DogCage : MonoBehaviour
     {
         if (dog != null)
             dog.SetActive(false);
+
+        if (cageVisual != null)
+            cageVisual.SetActive(true);
+
+        if (openedCageVisual != null)
+            openedCageVisual.SetActive(false);
     }
 
     private void Update()
     {
-        if (enableTestKey &&
-            Keyboard.current != null &&
-            Keyboard.current.oKey.wasPressedThisFrame)
+        if (!isOpened &&
+            combinationLock != null &&
+            combinationLock.IsSolved)
         {
             OpenCage();
         }
@@ -56,7 +62,14 @@ public class DogCage : MonoBehaviour
         dog.transform.position = hit.position;
         dog.SetActive(true);
 
-        if (cageVisual != null)
+        if (openedCageVisual != null)
+        {
+            if (cageVisual != null)
+                cageVisual.SetActive(false);
+
+            openedCageVisual.SetActive(true);
+        }
+        else if (cageVisual != null)
         {
             cageVisual.transform.localScale *= 0.75f;
         }
