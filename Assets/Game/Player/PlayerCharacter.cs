@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -25,6 +24,8 @@ public class PlayerCharacter : MonoBehaviour
     private FlashCameraAbility flashCameraAbility;
     private LanternAbility lanternAbility;
 
+    private PlayerPuzzleInteraction puzzleInteraction;
+
     private void Awake()
     {
         headlampAbility = GetComponent<HeadlampAbility>();
@@ -33,6 +34,8 @@ public class PlayerCharacter : MonoBehaviour
         matchesAbility = GetComponent<MatchesAbility>();
         flashCameraAbility = GetComponent<FlashCameraAbility>();
         lanternAbility = GetComponent<LanternAbility>();
+
+        puzzleInteraction = GetComponent<PlayerPuzzleInteraction>();
     }
 
     private void Start()
@@ -159,6 +162,7 @@ public class PlayerCharacter : MonoBehaviour
         if (!value.isPressed)
             return;
 
+        // Prioritize reviving teammates.
         if (selectedCharacter == CharacterType.Headlamp)
         {
             if (headlampRevive != null &&
@@ -167,7 +171,19 @@ public class PlayerCharacter : MonoBehaviour
             {
                 return;
             }
+        }
 
+        // All characters can interact with puzzles.
+        if (puzzleInteraction != null &&
+            puzzleInteraction.isActiveAndEnabled &&
+            puzzleInteraction.TryInteract())
+        {
+            return;
+        }
+
+        // Character-specific interactions.
+        if (selectedCharacter == CharacterType.Headlamp)
+        {
             if (headlampCarry != null &&
                 headlampCarry.isActiveAndEnabled)
             {

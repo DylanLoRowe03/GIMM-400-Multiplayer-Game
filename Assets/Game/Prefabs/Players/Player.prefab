@@ -144,6 +144,7 @@ GameObject:
   - component: {fileID: 3416921042567650758}
   - component: {fileID: 2847095459277643440}
   - component: {fileID: 6983477251575134179}
+  - component: {fileID: 486796225805529338}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -423,7 +424,7 @@ MonoBehaviour:
   rechargeRate: 10
   stunDuration: 1
   vampirePrefab: {fileID: 159701237412428887, guid: 8b987189ef0efaa4f8bf744af5041902, type: 3}
-  spawnChance: 0.1
+  spawnChance: 0
   spawnDistance: 5
   spawnSearchRadius: 2
   uvDrainRate: 8
@@ -449,6 +450,19 @@ MonoBehaviour:
   defenseRadius: 9
   maxVampiresInside: 2
   vampireSpeedMultiplier: 0.5
+--- !u!114 &486796225805529338
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1765877370703848490}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e9504efed1a58549a45e6154d3b08e8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  interactionRange: 2
 --- !u!1 &4880228474246135805
 GameObject:
   m_ObjectHideFlags: 0
