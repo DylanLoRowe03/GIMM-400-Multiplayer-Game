@@ -21,6 +21,31 @@ public class RoomManager : MonoBehaviour
     private int currentRoomIndex = 0;
     private bool isTransitioning;
 
+    public static RoomManager Instance { get; private set; }
+
+    public int CurrentRoomIndex => currentRoomIndex;
+
+    public Transform CurrentRoomTransform =>
+        rooms != null &&
+        currentRoomIndex >= 0 &&
+        currentRoomIndex < rooms.Length &&
+        rooms[currentRoomIndex] != null
+            ? rooms[currentRoomIndex].transform
+            : null;
+
+    private void Awake()
+    {
+        Instance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
     private void Start()
     {
         SetFadeAlpha(0f);
@@ -82,18 +107,22 @@ public class RoomManager : MonoBehaviour
         // Fade both monitors to black
         yield return FadeScreens(0f, 1f);
 
-        // Transition while screens are black
-        nextRoom.gameObject.SetActive(true);
-
+        // Drop carried objects in the current room
         DropCarriedObjects();
 
+        // Update the current room
+        currentRoomIndex = nextRoomIndex;
+
+        // Activate the next room
+        nextRoom.gameObject.SetActive(true);
+
+        // Move shared objects into the next room
         TeleportPlayers(nextRoom);
         TeleportDog(nextRoom);
         MoveCamera(nextRoom);
 
+        // Disable the previous room and its vampires
         currentRoom.gameObject.SetActive(false);
-
-        currentRoomIndex = nextRoomIndex;
 
         // Briefly hold the black screen
         yield return new WaitForSecondsRealtime(
