@@ -383,6 +383,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   pickupRange: 2
   carryOffset: {x: 0, y: 0.5, z: 1}
+  dropDistance: 2.5
+  dropHeight: 1.05
 --- !u!114 &3416921042567650758
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -424,7 +426,7 @@ MonoBehaviour:
   rechargeRate: 10
   stunDuration: 1
   vampirePrefab: {fileID: 159701237412428887, guid: 8b987189ef0efaa4f8bf744af5041902, type: 3}
-  spawnChance: 0
+  spawnChance: 0.1
   spawnDistance: 5
   spawnSearchRadius: 2
   uvDrainRate: 8
@@ -462,7 +464,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e9504efed1a58549a45e6154d3b08e8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  interactionRange: 2
+  interactionRange: 3
 --- !u!1 &4880228474246135805
 GameObject:
   m_ObjectHideFlags: 0

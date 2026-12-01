@@ -2,8 +2,9 @@ using UnityEngine;
 
 public class ExitDoor : MonoBehaviour
 {
-    [Header("Unlock Requirement")]
+    [Header("Unlock Requirements")]
     [SerializeField] private VampireEncounter vampireEncounter;
+    [SerializeField] private RitualEncounter ritualEncounter;
 
     [Header("Door Visuals")]
     [SerializeField] private GameObject closedDoorVisual;
@@ -28,9 +29,19 @@ public class ExitDoor : MonoBehaviour
 
     private void Update()
     {
-        if (!IsUnlocked &&
-            vampireEncounter != null &&
+        if (IsUnlocked)
+            return;
+
+        // Room01 encounter
+        if (vampireEncounter != null &&
             vampireEncounter.IsCompleted)
+        {
+            UnlockDoor();
+        }
+
+        // Room02 encounter
+        if (ritualEncounter != null &&
+            ritualEncounter.IsCompleted)
         {
             UnlockDoor();
         }

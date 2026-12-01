@@ -147,10 +147,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30b37928a10511b4f907e6abe6e966d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  detectionRange: 15
+  detectionRange: 50
   attackRange: 2
   damage: 1
   attackCooldown: 2
+  lanternBoundaryBuffer: 0.75
 --- !u!114 &4101000203723650073
 MonoBehaviour:
   m_ObjectHideFlags: 0

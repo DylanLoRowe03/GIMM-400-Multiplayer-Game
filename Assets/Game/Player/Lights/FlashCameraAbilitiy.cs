@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.AI;
 using System.Collections;
@@ -294,9 +293,25 @@ public class FlashCameraAbility : MonoBehaviour
 
     private void TrySpawnVampire()
     {
+        // Require a valid RoomManager
+        if (RoomManager.Instance == null)
+            return;
+
+        // Disable accidental vampire spawns in Room01
+        if (RoomManager.Instance.CurrentRoomIndex == 0)
+            return;
+
+        // Find the current room
+        Transform roomParent =
+            RoomManager.Instance.CurrentRoomTransform;
+
+        if (roomParent == null)
+            return;
+
         if (vampirePrefab == null)
             return;
 
+        // Roll for vampire spawn chance
         if (Random.value > spawnChance)
             return;
 
@@ -322,10 +337,12 @@ public class FlashCameraAbility : MonoBehaviour
             spawnSearchRadius,
             NavMesh.AllAreas))
         {
+            // Parent the vampire underneath the current room
             Instantiate(
                 vampirePrefab,
                 hit.position,
-                vampirePrefab.transform.rotation
+                vampirePrefab.transform.rotation,
+                roomParent
             );
 
             Debug.Log(

@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using System.Collections;
 
@@ -66,7 +65,6 @@ public class MatchesAbility : MonoBehaviour
 
         if (isBurning)
         {
-            // Drain resource while match is burning
             resource.UseResource(drainRate * Time.deltaTime);
 
             if (resource.CurrentResource <= 0f)
@@ -76,13 +74,11 @@ public class MatchesAbility : MonoBehaviour
         }
         else if (!isStriking)
         {
-            // Recharge while no match is burning
             resource.RestoreResource(
                 rechargeRate * Time.deltaTime
             );
         }
 
-        // Strike probability recovers over time
         if (!isStriking)
         {
             currentSuccessChance = Mathf.MoveTowards(
@@ -95,11 +91,9 @@ public class MatchesAbility : MonoBehaviour
 
     public void StrikeMatch()
     {
-        // Cannot strike while burning or striking
         if (isBurning || isStriking)
             return;
 
-        // Cannot strike when the meter is empty
         if (resource == null ||
             resource.CurrentResource <= 0f)
         {
@@ -116,12 +110,10 @@ public class MatchesAbility : MonoBehaviour
 
         Debug.Log("Attempting to strike a match...");
 
-        // Wait before determining success
         yield return new WaitForSeconds(strikeDelay);
 
         float chanceForThisAttempt = currentSuccessChance;
 
-        // Reduce chance for future attempts
         currentSuccessChance = Mathf.Max(
             minSuccessChance,
             currentSuccessChance - chancePenalty
@@ -166,13 +158,8 @@ public class MatchesAbility : MonoBehaviour
         Debug.Log("Match burned out!");
     }
 
-
-
     public bool TryIgnite()
     {
-        if (!isBurning)
-            return false;
-
         float igniteRange = 2f;
 
         IgnitableObject[] objects =
@@ -185,7 +172,12 @@ public class MatchesAbility : MonoBehaviour
 
         foreach (IgnitableObject obj in objects)
         {
-            if (obj.IsLit)
+            // Ignore lit objects that cannot be extinguished.
+            if (obj.IsLit && !obj.CanExtinguish)
+                continue;
+
+            // A burning match is required to ignite.
+            if (!obj.IsLit && !isBurning)
                 continue;
 
             float distance = Vector3.Distance(
@@ -200,34 +192,39 @@ public class MatchesAbility : MonoBehaviour
             }
         }
 
-        if (closestObject != null)
+        if (closestObject == null)
+            return false;
+
+        // Extinguish an already lit ritual candle.
+        if (closestObject.IsLit)
         {
-            closestObject.Ignite();
-            Debug.Log("Successfully ignited an object!");
+            closestObject.Extinguish();
             return true;
         }
 
-        return false;
+        // Otherwise, ignite the object.
+        closestObject.Ignite();
+
+        Debug.Log("Successfully ignited an object!");
+
+        return true;
     }
-
-
 
     public void TryAttackVampire()
     {
-        // Must have a burning match
         if (!isBurning)
         {
             Debug.Log("Cannot attack: No burning match!");
             return;
         }
 
-        // Prevent rapid attacks
         if (Time.time < nextAttackTime)
             return;
 
-        EnemyHealth[] enemies = FindObjectsByType<EnemyHealth>(
-            FindObjectsSortMode.None
-        );
+        EnemyHealth[] enemies =
+            FindObjectsByType<EnemyHealth>(
+                FindObjectsSortMode.None
+            );
 
         EnemyHealth closestEnemy = null;
         float closestDistance = attackRange;
@@ -258,6 +255,4 @@ public class MatchesAbility : MonoBehaviour
             Debug.Log("Vampire attacked with burning match!");
         }
     }
-
-
 }
