@@ -6,7 +6,12 @@ public class IgnitableObject : MonoBehaviour
     [SerializeField] private Light objectLight;
     [SerializeField] private bool canExtinguish = false;
 
+    [Header("Timed Flame Settings")]
+    [SerializeField] private bool useTimedFlame = false;
+    [SerializeField] private float burnDuration = 20f;
+
     private bool isLit;
+    private float remainingBurnTime;
 
     public bool IsLit => isLit;
     public bool CanExtinguish => canExtinguish;
@@ -16,8 +21,20 @@ public class IgnitableObject : MonoBehaviour
         isLit = false;
 
         if (objectLight != null)
-        {
             objectLight.enabled = false;
+    }
+
+    private void Update()
+    {
+        if (!isLit || !useTimedFlame)
+            return;
+
+        remainingBurnTime -= Time.deltaTime;
+
+        if (remainingBurnTime <= 0f)
+        {
+            TurnOffFlame();
+            Debug.Log(gameObject.name + " has burned out!");
         }
     }
 
@@ -27,11 +44,10 @@ public class IgnitableObject : MonoBehaviour
             return;
 
         isLit = true;
+        remainingBurnTime = burnDuration;
 
         if (objectLight != null)
-        {
             objectLight.enabled = true;
-        }
 
         Debug.Log(gameObject.name + " has been ignited!");
     }
@@ -41,13 +57,17 @@ public class IgnitableObject : MonoBehaviour
         if (!isLit || !canExtinguish)
             return;
 
-        isLit = false;
-
-        if (objectLight != null)
-        {
-            objectLight.enabled = false;
-        }
+        TurnOffFlame();
 
         Debug.Log(gameObject.name + " has been extinguished!");
+    }
+
+    private void TurnOffFlame()
+    {
+        isLit = false;
+        remainingBurnTime = 0f;
+
+        if (objectLight != null)
+            objectLight.enabled = false;
     }
 }
