@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 public class SoloTestingManager : MonoBehaviour
 {
     [Header("Testing Settings")]
+    [SerializeField] private bool enableEditorTesting = true;
     [SerializeField] private bool enableSoloTesting = true;
 
     [Header("Multiplayer Manager")]
@@ -13,25 +14,103 @@ public class SoloTestingManager : MonoBehaviour
     private PlayerInput[] players = new PlayerInput[4];
 
     private int activePlayerIndex = -1;
+    private bool soloTestingActive;
 
     private void Start()
     {
-        if (!enableSoloTesting)
-            return;
-
         if (inputManager == null)
         {
             Debug.LogError("Player Input Manager is missing!");
             return;
         }
 
-        if (Keyboard.current == null || Mouse.current == null)
+        // Normal gameplay takes priority over testing.
+        if (MultiplayerSession.Players.Count == 4)
+        {
+            SpawnSelectedPlayers();
+            return;
+        }
+
+#if UNITY_EDITOR
+        if (enableEditorTesting)
+        {
+            if (enableSoloTesting)
+            {
+                StartSoloTesting();
+            }
+            else
+            {
+                inputManager.EnableJoining();
+                Debug.Log("Multiplayer testing enabled!");
+            }
+
+            return;
+        }
+#endif
+
+        inputManager.DisableJoining();
+
+        Debug.LogWarning("No multiplayer session found!");
+    }
+
+    private void SpawnSelectedPlayers()
+    {
+        inputManager.DisableJoining();
+
+        foreach (MultiplayerSession.PlayerData data
+                 in MultiplayerSession.Players)
+        {
+            PlayerInput player = inputManager.JoinPlayer(
+                playerIndex: data.playerIndex,
+                pairWithDevices: data.devices
+            );
+
+            if (player == null)
+            {
+                Debug.LogError(
+                    "Failed to spawn Player " +
+                    (data.playerIndex + 1)
+                );
+
+                continue;
+            }
+
+            players[data.playerIndex] = player;
+
+            PlayerCharacter character =
+                player.GetComponent<PlayerCharacter>();
+
+            if (character != null)
+            {
+                character.SetCharacter(
+                    (PlayerCharacter.CharacterType)
+                    data.characterIndex
+                );
+            }
+
+            Debug.Log(
+                "Spawned Player " +
+                (data.playerIndex + 1) +
+                " as " +
+                (PlayerCharacter.CharacterType)
+                data.characterIndex
+            );
+        }
+
+        inputManager.DisableJoining();
+    }
+
+    private void StartSoloTesting()
+    {
+        if (Keyboard.current == null ||
+            Mouse.current == null)
         {
             Debug.LogError("Keyboard or mouse not detected!");
             return;
         }
 
-        // Spawn all four players.
+        soloTestingActive = true;
+
         for (int i = 0; i < players.Length; i++)
         {
             PlayerInput player = inputManager.JoinPlayer(
@@ -41,7 +120,10 @@ public class SoloTestingManager : MonoBehaviour
 
             if (player == null)
             {
-                Debug.LogError("Failed to spawn Player " + (i + 1));
+                Debug.LogError(
+                    "Failed to spawn Player " + (i + 1)
+                );
+
                 continue;
             }
 
@@ -60,16 +142,17 @@ public class SoloTestingManager : MonoBehaviour
             player.DeactivateInput();
         }
 
-        // Prevent additional players from joining.
         inputManager.DisableJoining();
 
-        // Start by controlling Headlamp.
         SwitchPlayer(0);
+
+        Debug.Log("Solo testing enabled!");
     }
 
     private void Update()
     {
-        if (!enableSoloTesting || Keyboard.current == null)
+        if (!soloTestingActive ||
+            Keyboard.current == null)
             return;
 
         if (Keyboard.current.digit1Key.wasPressedThisFrame)
@@ -96,7 +179,6 @@ public class SoloTestingManager : MonoBehaviour
         if (activePlayerIndex == index)
             return;
 
-        // Release control of the previous player.
         if (activePlayerIndex >= 0)
         {
             PlayerInput previousPlayer =
@@ -116,7 +198,6 @@ public class SoloTestingManager : MonoBehaviour
             }
         }
 
-        // Give control to the selected player.
         PlayerInput newPlayer = players[index];
 
         newPlayer.ActivateInput();
