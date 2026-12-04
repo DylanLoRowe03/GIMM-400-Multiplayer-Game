@@ -151,6 +151,10 @@ public class SoloTestingManager : MonoBehaviour
 
     private void Update()
     {
+        // Prevent character switching while paused.
+        if (PauseManager.IsPaused)
+            return;
+
         if (!soloTestingActive ||
             Keyboard.current == null)
             return;
@@ -179,6 +183,7 @@ public class SoloTestingManager : MonoBehaviour
         if (activePlayerIndex == index)
             return;
 
+        // Release control of the previous player.
         if (activePlayerIndex >= 0)
         {
             PlayerInput previousPlayer =
@@ -198,6 +203,7 @@ public class SoloTestingManager : MonoBehaviour
             }
         }
 
+        // Give control to the selected player.
         PlayerInput newPlayer = players[index];
 
         newPlayer.ActivateInput();

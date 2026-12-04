@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -75,8 +76,9 @@ public class PlayerCharacter : MonoBehaviour
         if (headlampAbility != null)
             headlampAbility.enabled = isHeadlamp;
 
+        // Reviving is permanently disabled.
         if (headlampRevive != null)
-            headlampRevive.enabled = isHeadlamp;
+            headlampRevive.enabled = false;
 
         if (headlampCarry != null)
             headlampCarry.enabled = isHeadlamp;
@@ -93,6 +95,9 @@ public class PlayerCharacter : MonoBehaviour
 
     public void OnPrimaryAbility(InputValue value)
     {
+        if (PauseManager.IsPaused)
+            return;
+
         if (!value.isPressed)
             return;
 
@@ -127,6 +132,9 @@ public class PlayerCharacter : MonoBehaviour
 
     public void OnSecondaryAbility(InputValue value)
     {
+        if (PauseManager.IsPaused)
+            return;
+
         if (selectedCharacter == CharacterType.FlashCamera &&
             flashCameraAbility != null &&
             flashCameraAbility.isActiveAndEnabled)
@@ -159,19 +167,11 @@ public class PlayerCharacter : MonoBehaviour
 
     public void OnInteract(InputValue value)
     {
-        if (!value.isPressed)
+        if (PauseManager.IsPaused)
             return;
 
-        // Prioritize reviving teammates.
-        if (selectedCharacter == CharacterType.Headlamp)
-        {
-            if (headlampRevive != null &&
-                headlampRevive.isActiveAndEnabled &&
-                headlampRevive.TryRevive())
-            {
-                return;
-            }
-        }
+        if (!value.isPressed)
+            return;
 
         // All characters can interact with puzzles.
         if (puzzleInteraction != null &&
