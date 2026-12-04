@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,28 +10,53 @@ public class MultiplayerSpawnManager : MonoBehaviour
     {
         int playerIndex = playerInput.playerIndex;
 
-        if (playerIndex < spawnPoints.Length)
+        Transform spawnPoint = null;
+
+        // Use the current room's arrival points
+        // when restarting a later room.
+        if (RoomManager.Instance != null &&
+            RoomManager.Instance.CurrentRoomIndex > 0)
         {
-            CharacterController controller =
-                playerInput.GetComponent<CharacterController>();
+            spawnPoint =
+                RoomManager.Instance.GetPlayerArrivalPoint(
+                    playerIndex
+                );
+        }
+        else if (playerIndex >= 0 &&
+                 playerIndex < spawnPoints.Length)
+        {
+            spawnPoint = spawnPoints[playerIndex];
+        }
 
-            // Temporarily disable the CharacterController
-            // while changing the player's position.
-            if (controller != null)
-            {
-                controller.enabled = false;
-            }
+        if (spawnPoint == null)
+        {
+            Debug.LogError(
+                "Missing spawn point for Player " +
+                (playerIndex + 1)
+            );
 
-            playerInput.transform.position =
-                spawnPoints[playerIndex].position;
+            return;
+        }
 
-            playerInput.transform.rotation =
-                spawnPoints[playerIndex].rotation;
+        CharacterController controller =
+            playerInput.GetComponent<CharacterController>();
 
-            if (controller != null)
-            {
-                controller.enabled = true;
-            }
+        bool controllerWasEnabled =
+            controller != null && controller.enabled;
+
+        if (controllerWasEnabled)
+        {
+            controller.enabled = false;
+        }
+
+        playerInput.transform.SetPositionAndRotation(
+            spawnPoint.position,
+            spawnPoint.rotation
+        );
+
+        if (controllerWasEnabled)
+        {
+            controller.enabled = true;
         }
     }
 }

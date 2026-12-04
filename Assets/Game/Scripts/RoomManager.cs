@@ -1,3 +1,5 @@
+
+
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
@@ -24,6 +26,7 @@ public class RoomManager : MonoBehaviour
     public static RoomManager Instance { get; private set; }
 
     public int CurrentRoomIndex => currentRoomIndex;
+    public bool IsTransitioning => isTransitioning;
 
     public Transform CurrentRoomTransform =>
         rooms != null &&
@@ -36,31 +39,101 @@ public class RoomManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
+
+        currentRoomIndex = RoomCheckpoint.CurrentRoomIndex;
+
+        if (rooms == null || rooms.Length == 0)
+            return;
+
+        currentRoomIndex = Mathf.Clamp(
+            currentRoomIndex,
+            0,
+            rooms.Length - 1
+        );
+
+        for (int i = 0; i < rooms.Length; i++)
+        {
+            if (rooms[i] != null)
+            {
+                rooms[i].gameObject.SetActive(
+                    i == currentRoomIndex
+                );
+            }
+        }
     }
 
     private void OnDestroy()
     {
         if (Instance == this)
-        {
             Instance = null;
-        }
     }
 
     private void Start()
     {
         SetFadeAlpha(0f);
+
+        if (currentRoomIndex > 0)
+        {
+            RestoreCheckpointRoom();
+        }
+    }
+
+    private void RestoreCheckpointRoom()
+    {
+        RoomData room = rooms[currentRoomIndex];
+
+        if (room == null)
+            return;
+
+        MoveCamera(room);
+
+        if (dog != null)
+        {
+            dog.SetActive(true);
+            TeleportDog(room);
+        }
+
+        Debug.Log(
+            "Restored checkpoint: Room " +
+            (currentRoomIndex + 1)
+        );
+    }
+
+    public Transform GetPlayerArrivalPoint(int playerIndex)
+    {
+        if (rooms == null || rooms.Length == 0)
+            return null;
+
+        RoomData room = rooms[currentRoomIndex];
+
+        if (room == null ||
+            room.playerArrivalPoints == null ||
+            playerIndex < 0 ||
+            playerIndex >= room.playerArrivalPoints.Length)
+        {
+            return null;
+        }
+
+        return room.playerArrivalPoints[playerIndex];
     }
 
     private void Update()
     {
-        if (isTransitioning || rooms.Length == 0)
+        if (PauseManager.IsPaused ||
+            isTransitioning ||
+            rooms == null ||
+            rooms.Length == 0)
+        {
             return;
+        }
 
         RoomData currentRoom = rooms[currentRoomIndex];
 
         if (currentRoom == null ||
             currentRoom.exitTrigger == null)
+        {
             return;
+        }
 
         if (currentRoom.exitTrigger.TransitionRequested)
         {
@@ -87,6 +160,7 @@ public class RoomManager : MonoBehaviour
             nextRoom.cameraPosition == null)
         {
             Debug.LogError("Next room is not configured!");
+            isTransitioning = false;
             yield break;
         }
 
@@ -100,41 +174,67 @@ public class RoomManager : MonoBehaviour
                 nextRoom.playerArrivalPoints[index] == null)
             {
                 Debug.LogError("Missing player arrival point!");
+                isTransitioning = false;
                 yield break;
             }
         }
 
-        // Fade both monitors to black
         yield return FadeScreens(0f, 1f);
 
-        // Drop carried objects in the current room
         DropCarriedObjects();
 
-        // Update the current room
         currentRoomIndex = nextRoomIndex;
 
-        // Activate the next room
+        RoomCheckpoint.SaveCheckpoint(currentRoomIndex);
+
         nextRoom.gameObject.SetActive(true);
 
-        // Move shared objects into the next room
         TeleportPlayers(nextRoom);
         TeleportDog(nextRoom);
         MoveCamera(nextRoom);
 
-        // Disable the previous room and its vampires
         currentRoom.gameObject.SetActive(false);
 
-        // Briefly hold the black screen
+        // Restore all players when entering a new room.
+        RestoreAllPlayers();
+
         yield return new WaitForSecondsRealtime(
             blackScreenDuration
         );
 
-        // Fade into the next room
         yield return FadeScreens(1f, 0f);
 
         isTransitioning = false;
 
         Debug.Log("Entered " + nextRoom.gameObject.name);
+    }
+
+    private void RestoreAllPlayers()
+    {
+        foreach (PlayerInput player in PlayerInput.all)
+        {
+            PlayerHealth health =
+                player.GetComponent<PlayerHealth>();
+
+            PlayerLightResource lightResource =
+                player.GetComponent<PlayerLightResource>();
+
+            if (health != null)
+            {
+                health.RestoreFullHealth();
+            }
+
+            if (lightResource != null)
+            {
+                lightResource.RestoreResource(
+                    lightResource.MaxResource
+                );
+            }
+        }
+
+        Debug.Log(
+            "All player health and light resources restored!"
+        );
     }
 
     private IEnumerator FadeScreens(float start, float end)
@@ -215,7 +315,9 @@ public class RoomManager : MonoBehaviour
         if (dog == null ||
             nextRoom.dogArrivalPoint == null ||
             !dog.activeInHierarchy)
+        {
             return;
+        }
 
         NavMeshAgent agent =
             dog.GetComponent<NavMeshAgent>();
@@ -242,7 +344,9 @@ public class RoomManager : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("No NavMesh at dog arrival point!");
+            Debug.LogWarning(
+                "No NavMesh at dog arrival point!"
+            );
         }
     }
 
@@ -250,7 +354,9 @@ public class RoomManager : MonoBehaviour
     {
         if (mainCamera == null ||
             nextRoom.cameraPosition == null)
+        {
             return;
+        }
 
         mainCamera.transform.SetPositionAndRotation(
             nextRoom.cameraPosition.position,
