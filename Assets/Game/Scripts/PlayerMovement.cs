@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -18,6 +17,12 @@ public class PlayerMovement : MonoBehaviour
 
     private float verticalVelocity;
 
+    public Vector2 MovementInput { get; private set; }
+    public Vector2 FacingDirection { get; private set; } = Vector2.right;
+
+    public bool IsMoving =>
+        MovementInput.sqrMagnitude > 0.01f;
+
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
@@ -33,7 +38,17 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        if (PauseManager.IsPaused)
+            return;
+
         Vector2 input = moveAction.ReadValue<Vector2>();
+
+        MovementInput = input;
+
+        if (IsMoving)
+        {
+            FacingDirection = input.normalized;
+        }
 
         // Camera-relative directions
         Vector3 forward = cameraTransform.forward;
@@ -45,16 +60,14 @@ public class PlayerMovement : MonoBehaviour
         forward.Normalize();
         right.Normalize();
 
-        // Calculate horizontal movement direction
         Vector3 moveDirection =
             forward * input.y + right * input.x;
 
-        // Prevent diagonal movement from being faster
         moveDirection = Vector3.ClampMagnitude(
             moveDirection, 1f
         );
 
-        // Rotate player toward movement direction
+        // Preserve directional light rotation
         if (moveDirection.sqrMagnitude > 0.001f)
         {
             Quaternion targetRotation =
@@ -67,11 +80,9 @@ public class PlayerMovement : MonoBehaviour
             );
         }
 
-        // Horizontal movement
         Vector3 horizontalMovement =
             moveDirection * moveSpeed;
 
-        // Gravity
         if (controller.isGrounded && verticalVelocity < 0f)
         {
             verticalVelocity = -2f;
@@ -79,7 +90,6 @@ public class PlayerMovement : MonoBehaviour
 
         verticalVelocity += gravity * Time.deltaTime;
 
-        // Combine horizontal and vertical movement
         Vector3 finalMovement = horizontalMovement;
         finalMovement.y = verticalVelocity;
 

@@ -1,8 +1,8 @@
 
-
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using System.Collections;
 
 public class RoomManager : MonoBehaviour
@@ -147,9 +147,10 @@ public class RoomManager : MonoBehaviour
 
         int nextRoomIndex = currentRoomIndex + 1;
 
+        // The final room has been completed.
         if (nextRoomIndex >= rooms.Length)
         {
-            Debug.Log("All rooms completed!");
+            yield return CompleteGame();
             yield break;
         }
 
@@ -195,7 +196,6 @@ public class RoomManager : MonoBehaviour
 
         currentRoom.gameObject.SetActive(false);
 
-        // Restore all players when entering a new room.
         RestoreAllPlayers();
 
         yield return new WaitForSecondsRealtime(
@@ -207,6 +207,43 @@ public class RoomManager : MonoBehaviour
         isTransitioning = false;
 
         Debug.Log("Entered " + nextRoom.gameObject.name);
+    }
+
+    private IEnumerator CompleteGame()
+    {
+        Debug.Log("All rooms completed!");
+
+        // Freeze gameplay during the final transition.
+        Time.timeScale = 0f;
+
+        foreach (PlayerInput player in PlayerInput.all)
+        {
+            PlayerCharacter character =
+                player.GetComponent<PlayerCharacter>();
+
+            if (character != null)
+            {
+                character.ReleaseHeldAbilities();
+            }
+
+            player.DeactivateInput();
+        }
+
+        // Fade both monitors to black.
+        yield return FadeScreens(0f, 1f);
+
+        yield return new WaitForSecondsRealtime(
+            blackScreenDuration
+        );
+
+        // Reset the session for the next playthrough.
+        MultiplayerSession.Clear();
+        RoomCheckpoint.Clear();
+
+        Time.timeScale = 1f;
+
+        // Play the ending cinematic.
+        SceneManager.LoadScene("Outro");
     }
 
     private void RestoreAllPlayers()

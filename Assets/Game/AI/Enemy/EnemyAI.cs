@@ -20,6 +20,7 @@ public class EnemyAI : MonoBehaviour
     private float attackTimer;
     private float stunEndTime;
     private float normalSpeed;
+    public bool IsStunned => Time.time < stunEndTime;
 
     private void Awake()
     {

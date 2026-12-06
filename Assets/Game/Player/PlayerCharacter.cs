@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -15,6 +14,12 @@ public class PlayerCharacter : MonoBehaviour
     [Header("Temporary Character Selection")]
     [SerializeField]
     private CharacterType selectedCharacter = CharacterType.Headlamp;
+
+    [Header("Character Visuals")]
+    [SerializeField] private GameObject headlightVisual;
+    [SerializeField] private GameObject matchesVisual;
+    [SerializeField] private GameObject flashCameraVisual;
+    [SerializeField] private GameObject lanternVisual;
 
     public CharacterType SelectedCharacter => selectedCharacter;
 
@@ -73,6 +78,7 @@ public class PlayerCharacter : MonoBehaviour
         bool isLantern =
             selectedCharacter == CharacterType.Lantern;
 
+        // Enable character abilities.
         if (headlampAbility != null)
             headlampAbility.enabled = isHeadlamp;
 
@@ -91,6 +97,19 @@ public class PlayerCharacter : MonoBehaviour
 
         if (lanternAbility != null)
             lanternAbility.enabled = isLantern;
+
+        // Enable the correct character artwork.
+        if (headlightVisual != null)
+            headlightVisual.SetActive(isHeadlamp);
+
+        if (matchesVisual != null)
+            matchesVisual.SetActive(isMatches);
+
+        if (flashCameraVisual != null)
+            flashCameraVisual.SetActive(isFlashCamera);
+
+        if (lanternVisual != null)
+            lanternVisual.SetActive(isLantern);
     }
 
     public void OnPrimaryAbility(InputValue value)
