@@ -386,7 +386,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   pickupRange: 2
-  carryOffset: {x: 0, y: 0.5, z: 1}
+  carryOffset: {x: 0, y: 2, z: 2}
   dropDistance: 2.5
   dropHeight: 1.05
 --- !u!114 &3416921042567650758

@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -62,17 +63,11 @@ public class DogCage : MonoBehaviour
         dog.transform.position = hit.position;
         dog.SetActive(true);
 
-        if (openedCageVisual != null)
-        {
-            if (cageVisual != null)
-                cageVisual.SetActive(false);
+        if (cageVisual != null)
+            cageVisual.SetActive(false);
 
-            openedCageVisual.SetActive(true);
-        }
-        else if (cageVisual != null)
-        {
-            cageVisual.transform.localScale *= 0.75f;
-        }
+        if (openedCageVisual != null)
+            openedCageVisual.SetActive(false);
 
         Debug.Log("Dog rescued!");
     }
