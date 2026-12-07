@@ -1,10 +1,9 @@
-
 using UnityEngine;
-using TMPro;
+using UnityEngine.UI;
 
 public class PlayerHealthUI : MonoBehaviour
 {
-    [SerializeField] private TMP_Text[] hearts;
+    [SerializeField] private Image[] hearts;
 
     private PlayerHealth playerHealth;
     private CanvasGroup canvasGroup;
@@ -42,9 +41,12 @@ public class PlayerHealthUI : MonoBehaviour
 
         for (int i = 0; i < hearts.Length; i++)
         {
-            hearts[i].gameObject.SetActive(
-                i < playerHealth.CurrentHealth
-            );
+            if (hearts[i] != null)
+            {
+                hearts[i].gameObject.SetActive(
+                    i < playerHealth.CurrentHealth
+                );
+            }
         }
     }
 }
