@@ -150,6 +150,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1342613658}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &9671154
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
