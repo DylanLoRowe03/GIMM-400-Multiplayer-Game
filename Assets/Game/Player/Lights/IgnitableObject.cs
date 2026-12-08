@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class IgnitableObject : MonoBehaviour
@@ -5,6 +6,10 @@ public class IgnitableObject : MonoBehaviour
     [Header("Ignition Settings")]
     [SerializeField] private Light objectLight;
     [SerializeField] private bool canExtinguish = false;
+
+    [Header("Visual Settings")]
+    [SerializeField] private GameObject unlitVisual;
+    [SerializeField] private GameObject litVisual;
 
     [Header("Timed Flame Settings")]
     [SerializeField] private bool useTimedFlame = false;
@@ -22,6 +27,8 @@ public class IgnitableObject : MonoBehaviour
 
         if (objectLight != null)
             objectLight.enabled = false;
+
+        UpdateVisuals();
     }
 
     private void Update()
@@ -49,6 +56,8 @@ public class IgnitableObject : MonoBehaviour
         if (objectLight != null)
             objectLight.enabled = true;
 
+        UpdateVisuals();
+
         Debug.Log(gameObject.name + " has been ignited!");
     }
 
@@ -69,5 +78,16 @@ public class IgnitableObject : MonoBehaviour
 
         if (objectLight != null)
             objectLight.enabled = false;
+
+        UpdateVisuals();
+    }
+
+    private void UpdateVisuals()
+    {
+        if (unlitVisual != null)
+            unlitVisual.SetActive(!isLit);
+
+        if (litVisual != null)
+            litVisual.SetActive(isLit);
     }
 }
