@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class ChamberLever : PuzzleInteractable
@@ -23,6 +22,11 @@ public class ChamberLever : PuzzleInteractable
     [SerializeField] private Color inactiveColor = Color.red;
     [SerializeField] private Color readyColor = Color.yellow;
     [SerializeField] private Color activeColor = Color.green;
+
+    [Header("Sprite Visuals")]
+    [SerializeField] private SpriteRenderer leverSpriteRenderer;
+    [SerializeField] private Sprite lockedSprite;
+    [SerializeField] private Sprite unlockedSprite;
 
     private bool permanentlyCompleted;
 
@@ -139,15 +143,34 @@ public class ChamberLever : PuzzleInteractable
 
     private void UpdateVisuals()
     {
-        if (leverRenderer == null)
-            return;
+        Color currentColor;
 
         if (IsActivated || permanentlyCompleted)
-            leverRenderer.material.color = activeColor;
+        {
+            currentColor = activeColor;
+        }
         else if (leverController != null &&
                  leverController.CanActivate())
-            leverRenderer.material.color = readyColor;
+        {
+            currentColor = readyColor;
+        }
         else
-            leverRenderer.material.color = inactiveColor;
+        {
+            currentColor = inactiveColor;
+        }
+
+        if (leverSpriteRenderer != null)
+        {
+            leverSpriteRenderer.sprite =
+                IsActivated || permanentlyCompleted
+                ? unlockedSprite
+                : lockedSprite;
+
+            leverSpriteRenderer.color = currentColor;
+        }
+        else if (leverRenderer != null)
+        {
+            leverRenderer.material.color = currentColor;
+        }
     }
 }

@@ -1,12 +1,18 @@
+
 using UnityEngine;
 
 [RequireComponent(typeof(BoxCollider))]
 public class PressurePlate : MonoBehaviour
 {
-    [Header("Visuals")]
+    [Header("Original Visuals")]
     [SerializeField] private Renderer plateRenderer;
     [SerializeField] private Color inactiveColor = Color.gray;
     [SerializeField] private Color activeColor = Color.green;
+
+    [Header("Sprite Visuals")]
+    [SerializeField] private SpriteRenderer plateSpriteRenderer;
+    [SerializeField] private Color inactiveSpriteColor = Color.white;
+    [SerializeField] private Color activeSpriteColor = Color.green;
 
     private BoxCollider plateCollider;
 
@@ -81,10 +87,19 @@ public class PressurePlate : MonoBehaviour
 
     private void UpdateVisuals()
     {
-        if (plateRenderer != null)
+        if (plateSpriteRenderer != null)
+        {
+            plateSpriteRenderer.color =
+                IsActivated
+                ? activeSpriteColor
+                : inactiveSpriteColor;
+        }
+        else if (plateRenderer != null)
         {
             plateRenderer.material.color =
-                IsActivated ? activeColor : inactiveColor;
+                IsActivated
+                ? activeColor
+                : inactiveColor;
         }
     }
 }
