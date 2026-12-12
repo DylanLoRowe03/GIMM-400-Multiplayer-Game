@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using TMPro;
 
@@ -16,6 +17,11 @@ public class CombinationLock : MonoBehaviour
     [SerializeField] private SpriteRenderer[] symbolRenderers;
     [SerializeField] private Sprite[] symbolSprites;
 
+    [Header("Lock Visuals")]
+    [SerializeField] private SpriteRenderer lockRenderer;
+    [SerializeField] private Sprite lockedSprite;
+    [SerializeField] private Sprite unlockedSprite;
+
     private int[] currentCombination = { 0, 0, 0 };
     private string[] symbolNames = { "A", "B", "C" };
 
@@ -27,6 +33,11 @@ public class CombinationLock : MonoBehaviour
     private void Start()
     {
         UpdateVisuals();
+
+        if (lockRenderer != null && lockedSprite != null)
+        {
+            lockRenderer.sprite = lockedSprite;
+        }
     }
 
     public void CycleSymbol(int index)
@@ -77,6 +88,11 @@ public class CombinationLock : MonoBehaviour
         }
 
         IsSolved = true;
+
+        if (lockRenderer != null && unlockedSprite != null)
+        {
+            lockRenderer.sprite = unlockedSprite;
+        }
 
         Debug.Log("Combination lock solved!");
     }
