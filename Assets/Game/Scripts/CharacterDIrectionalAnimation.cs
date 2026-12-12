@@ -7,6 +7,8 @@ public class CharacterDirectionalAnimation : MonoBehaviour
     private SpriteRenderer spriteRenderer;
     private MatchesAbility matchesAbility;
 
+    private Vector3 originalScale;
+
     private bool hasIsLitParameter;
     private bool previousIsLit;
     private int previousFacing = -1;
@@ -17,6 +19,11 @@ public class CharacterDirectionalAnimation : MonoBehaviour
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         matchesAbility = GetComponentInParent<MatchesAbility>();
+
+        originalScale = transform.localScale;
+        originalScale.x = Mathf.Abs(originalScale.x);
+
+        spriteRenderer.flipX = false;
 
         foreach (AnimatorControllerParameter parameter
                  in animator.parameters)
@@ -46,19 +53,19 @@ public class CharacterDirectionalAnimation : MonoBehaviour
         {
             // Side
             facing = 0;
-            spriteRenderer.flipX = direction.x < 0f;
+            FlipVisual(direction.x < 0f);
         }
         else if (direction.y < 0f)
         {
             // Front
             facing = 1;
-            spriteRenderer.flipX = false;
+            FlipVisual(false);
         }
         else
         {
             // Back
             facing = 2;
-            spriteRenderer.flipX = false;
+            FlipVisual(false);
         }
 
         animator.SetInteger("Direction", facing);
@@ -92,5 +99,16 @@ public class CharacterDirectionalAnimation : MonoBehaviour
         animator.speed = movement.IsMoving ? 1f : 0f;
 
         previousFacing = facing;
+    }
+
+    private void FlipVisual(bool faceLeft)
+    {
+        Vector3 newScale = originalScale;
+
+        newScale.x = faceLeft
+            ? -originalScale.x
+            : originalScale.x;
+
+        transform.localScale = newScale;
     }
 }

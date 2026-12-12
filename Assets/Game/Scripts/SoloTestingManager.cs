@@ -1,20 +1,26 @@
 
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Users;
 
 public class SoloTestingManager : MonoBehaviour
 {
     [Header("Testing Settings")]
     [SerializeField] private bool enableEditorTesting = true;
     [SerializeField] private bool enableSoloTesting = true;
+    [SerializeField] private bool enableBuildTesting = true;
 
     [Header("Multiplayer Manager")]
     [SerializeField] private PlayerInputManager inputManager;
 
     private PlayerInput[] players = new PlayerInput[4];
 
+    private InputDevice[][] originalDevices =
+        new InputDevice[4][];
+
     private int activePlayerIndex = -1;
     private bool soloTestingActive;
+    private bool normalMultiplayerSession;
 
     private void Start()
     {
@@ -24,9 +30,9 @@ public class SoloTestingManager : MonoBehaviour
             return;
         }
 
-        // Normal gameplay takes priority over testing.
         if (MultiplayerSession.Players.Count == 4)
         {
+            normalMultiplayerSession = true;
             SpawnSelectedPlayers();
             return;
         }
@@ -66,14 +72,7 @@ public class SoloTestingManager : MonoBehaviour
             );
 
             if (player == null)
-            {
-                Debug.LogError(
-                    "Failed to spawn Player " +
-                    (data.playerIndex + 1)
-                );
-
                 continue;
-            }
 
             players[data.playerIndex] = player;
 
@@ -87,14 +86,6 @@ public class SoloTestingManager : MonoBehaviour
                     data.characterIndex
                 );
             }
-
-            Debug.Log(
-                "Spawned Player " +
-                (data.playerIndex + 1) +
-                " as " +
-                (PlayerCharacter.CharacterType)
-                data.characterIndex
-            );
         }
 
         inputManager.DisableJoining();
@@ -104,10 +95,7 @@ public class SoloTestingManager : MonoBehaviour
     {
         if (Keyboard.current == null ||
             Mouse.current == null)
-        {
-            Debug.LogError("Keyboard or mouse not detected!");
             return;
-        }
 
         soloTestingActive = true;
 
@@ -119,13 +107,7 @@ public class SoloTestingManager : MonoBehaviour
             );
 
             if (player == null)
-            {
-                Debug.LogError(
-                    "Failed to spawn Player " + (i + 1)
-                );
-
                 continue;
-            }
 
             players[i] = player;
 
@@ -151,12 +133,23 @@ public class SoloTestingManager : MonoBehaviour
 
     private void Update()
     {
-        // Prevent character switching while paused.
         if (PauseManager.IsPaused)
             return;
 
-        if (!soloTestingActive ||
-            Keyboard.current == null)
+        if (Keyboard.current == null)
+            return;
+
+        if (enableBuildTesting &&
+            normalMultiplayerSession &&
+            Keyboard.current.lKey.wasPressedThisFrame)
+        {
+            if (soloTestingActive)
+                ExitBuildSoloTesting();
+            else
+                EnterBuildSoloTesting();
+        }
+
+        if (!soloTestingActive)
             return;
 
         if (Keyboard.current.digit1Key.wasPressedThisFrame)
@@ -172,6 +165,106 @@ public class SoloTestingManager : MonoBehaviour
             SwitchPlayer(3);
     }
 
+    private void EnterBuildSoloTesting()
+    {
+        if (Keyboard.current == null ||
+            Mouse.current == null)
+            return;
+
+        for (int i = 0; i < players.Length; i++)
+        {
+            if (players[i] == null)
+                return;
+        }
+
+        // Save original devices.
+        for (int i = 0; i < players.Length; i++)
+        {
+            PlayerInput player = players[i];
+
+            originalDevices[i] =
+                new InputDevice[player.devices.Count];
+
+            for (int j = 0; j < player.devices.Count; j++)
+            {
+                originalDevices[i][j] =
+                    player.devices[j];
+            }
+        }
+
+        // Disable input and unpair all devices.
+        foreach (PlayerInput player in players)
+        {
+            ReleasePlayerInput(player);
+
+            player.user.UnpairDevices();
+        }
+
+        soloTestingActive = true;
+        activePlayerIndex = -1;
+
+        SwitchPlayer(0);
+
+        Debug.Log("Build solo testing enabled!");
+    }
+
+    private void ExitBuildSoloTesting()
+    {
+        foreach (PlayerInput player in players)
+        {
+            if (player == null)
+                continue;
+
+            ReleasePlayerInput(player);
+
+            player.user.UnpairDevices();
+        }
+
+        soloTestingActive = false;
+        activePlayerIndex = -1;
+
+        // Restore original devices.
+        for (int i = 0; i < players.Length; i++)
+        {
+            PlayerInput player = players[i];
+
+            if (player == null)
+                continue;
+
+            if (originalDevices[i] != null)
+            {
+                foreach (InputDevice device
+                         in originalDevices[i])
+                {
+                    InputUser.PerformPairingWithDevice(
+                        device,
+                        player.user
+                    );
+                }
+            }
+
+            player.ActivateInput();
+        }
+
+        Debug.Log("Normal multiplayer controls restored!");
+    }
+
+    private void ReleasePlayerInput(PlayerInput player)
+    {
+        if (player == null)
+            return;
+
+        PlayerCharacter character =
+            player.GetComponent<PlayerCharacter>();
+
+        if (character != null)
+        {
+            character.ReleaseHeldAbilities();
+        }
+
+        player.DeactivateInput();
+    }
+
     private void SwitchPlayer(int index)
     {
         if (index < 0 || index >= players.Length)
@@ -183,28 +276,41 @@ public class SoloTestingManager : MonoBehaviour
         if (activePlayerIndex == index)
             return;
 
-        // Release control of the previous player.
+        if (Keyboard.current == null ||
+            Mouse.current == null)
+            return;
+
+        // Release the previous player.
         if (activePlayerIndex >= 0)
         {
             PlayerInput previousPlayer =
                 players[activePlayerIndex];
 
-            if (previousPlayer != null)
+            ReleasePlayerInput(previousPlayer);
+
+            if (normalMultiplayerSession)
             {
-                PlayerCharacter previousCharacter =
-                    previousPlayer.GetComponent<PlayerCharacter>();
-
-                if (previousCharacter != null)
-                {
-                    previousCharacter.ReleaseHeldAbilities();
-                }
-
-                previousPlayer.DeactivateInput();
+                previousPlayer.user.UnpairDevices();
             }
         }
 
-        // Give control to the selected player.
         PlayerInput newPlayer = players[index];
+
+        // Directly assign keyboard and mouse.
+        if (normalMultiplayerSession)
+        {
+            newPlayer.user.UnpairDevices();
+
+            InputUser.PerformPairingWithDevice(
+                Keyboard.current,
+                newPlayer.user
+            );
+
+            InputUser.PerformPairingWithDevice(
+                Mouse.current,
+                newPlayer.user
+            );
+        }
 
         newPlayer.ActivateInput();
 
