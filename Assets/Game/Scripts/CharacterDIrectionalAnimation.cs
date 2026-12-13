@@ -10,6 +10,8 @@ public class CharacterDirectionalAnimation : MonoBehaviour
     private Vector3 originalScale;
 
     private bool hasIsLitParameter;
+    private bool hasIsMovingParameter;
+
     private bool previousIsLit;
     private int previousFacing = -1;
 
@@ -25,45 +27,47 @@ public class CharacterDirectionalAnimation : MonoBehaviour
 
         spriteRenderer.flipX = false;
 
-        foreach (AnimatorControllerParameter parameter
-                 in animator.parameters)
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
         {
             if (parameter.name == "IsLit" &&
                 parameter.type == AnimatorControllerParameterType.Bool)
             {
                 hasIsLitParameter = true;
             }
+
+            if (parameter.name == "IsMoving" &&
+                parameter.type == AnimatorControllerParameterType.Bool)
+            {
+                hasIsMovingParameter = true;
+            }
         }
     }
 
     private void Update()
     {
-        if (movement == null || animator == null ||
-            spriteRenderer == null)
+        if (movement == null || animator == null || spriteRenderer == null)
             return;
 
         if (PauseManager.IsPaused)
             return;
 
         Vector2 direction = movement.FacingDirection;
+        bool isMoving = movement.IsMoving;
 
         int facing;
 
         if (Mathf.Abs(direction.x) >= Mathf.Abs(direction.y))
         {
-            // Side
             facing = 0;
             FlipVisual(direction.x < 0f);
         }
         else if (direction.y < 0f)
         {
-            // Front
             facing = 1;
             FlipVisual(false);
         }
         else
         {
-            // Back
             facing = 2;
             FlipVisual(false);
         }
@@ -72,7 +76,6 @@ public class CharacterDirectionalAnimation : MonoBehaviour
 
         bool stateChanged = facing != previousFacing;
 
-        // Matches lit and unlit animations
         if (hasIsLitParameter && matchesAbility != null)
         {
             bool isLit = matchesAbility.IsBurning;
@@ -80,23 +83,27 @@ public class CharacterDirectionalAnimation : MonoBehaviour
             animator.SetBool("IsLit", isLit);
 
             if (isLit != previousIsLit)
-            {
                 stateChanged = true;
-            }
 
             previousIsLit = isLit;
         }
 
-        // Allow animation transitions while stationary
-        animator.speed = 1f;
-
-        if (stateChanged && !movement.IsMoving)
+        if (hasIsMovingParameter)
         {
-            animator.Update(0f);
+            // Characters with dedicated idle states.
+            animator.SetBool("IsMoving", isMoving);
+            animator.speed = 1f;
         }
+        else
+        {
+            // Characters without dedicated idle states.
+            animator.speed = 1f;
 
-        // Freeze walking animation when stationary
-        animator.speed = movement.IsMoving ? 1f : 0f;
+            if (stateChanged && !isMoving)
+                animator.Update(0f);
+
+            animator.speed = isMoving ? 1f : 0f;
+        }
 
         previousFacing = facing;
     }

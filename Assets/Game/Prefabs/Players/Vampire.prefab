@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 802893988252389728}
   - component: {fileID: 4656935238637438701}
   - component: {fileID: 4101000203723650073}
+  - component: {fileID: 1111228985074468825}
   m_Layer: 0
   m_Name: Vampire
   m_TagString: Untagged
@@ -166,6 +167,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth: 3
+--- !u!114 &1111228985074468825
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159701237412428887}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d10946a19713f934d9104f9cbfe2cf34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &925152337711572366
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -178,6 +191,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Vampire_Visual
       objectReference: {fileID: 0}
+    - target: {fileID: 5413499271533096110, guid: bd579f43121279f4faeb8911b0617df1, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: d631f1c39db62714c84d394218cf7409, type: 2}
     - target: {fileID: 8309209333244482338, guid: bd579f43121279f4faeb8911b0617df1, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.175
