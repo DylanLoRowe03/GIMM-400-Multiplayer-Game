@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -16,15 +15,19 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private float lanternBoundaryBuffer = 0.75f;
 
     private NavMeshAgent agent;
+    private Animator animator;
+
     private PlayerHealth target;
     private float attackTimer;
     private float stunEndTime;
     private float normalSpeed;
+
     public bool IsStunned => Time.time < stunEndTime;
 
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
+        animator = GetComponentInChildren<Animator>(true);
 
         if (agent != null)
             normalSpeed = agent.speed;
@@ -194,6 +197,11 @@ public class EnemyAI : MonoBehaviour
             Time.time + duration
         );
 
+        if (animator != null)
+        {
+            animator.ResetTrigger("Attack");
+        }
+
         if (agent != null && agent.isOnNavMesh)
         {
             agent.isStopped = true;
@@ -245,6 +253,12 @@ public class EnemyAI : MonoBehaviour
     {
         if (target == null)
             return;
+
+        // Play the attack animation.
+        if (animator != null)
+        {
+            animator.SetTrigger("Attack");
+        }
 
         target.TakeDamage(damage);
         attackTimer = attackCooldown;

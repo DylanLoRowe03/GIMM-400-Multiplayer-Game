@@ -178,6 +178,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Vampire_Visual
       objectReference: {fileID: 0}
+    - target: {fileID: 5413499271533096110, guid: bd579f43121279f4faeb8911b0617df1, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: d631f1c39db62714c84d394218cf7409, type: 2}
     - target: {fileID: 8309209333244482338, guid: bd579f43121279f4faeb8911b0617df1, type: 3}
       propertyPath: m_LocalScale.x
       value: 0.175
